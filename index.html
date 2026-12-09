@@ -1,9 +1,10 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>InfinityEngine</title>
+<title>Infinity Engine</title>
 <style>
   :root{--ui:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
   *{margin:0;padding:0;box-sizing:border-box}
@@ -78,6 +79,7 @@
   body.h-iceskating .backdrop{background:radial-gradient(140% 130% at 50% 30%,#0a1326 0%,#08101e 52%,#050912 100%)}
   body.h-reindeer .backdrop{background:radial-gradient(140% 130% at 50% 40%,#100c1a 0%,#0b0814 52%,#07050d 100%)}
   body.h-nutcracker .backdrop{background:radial-gradient(140% 130% at 50% 50%,#170a0d 0%,#110709 52%,#090405 100%)}
+  body.h-flurry .backdrop{background:radial-gradient(140% 130% at 50% 40%,#0c1626 0%,#0a121e 52%,#070c14 100%)}
 
   canvas{position:fixed;inset:0;z-index:1;display:block;touch-action:none}
   .scrim{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(44% 42% at 50% 50%,transparent 56%,rgba(6,4,3,.5) 100%)}
@@ -319,9 +321,13 @@
   body.h-nutcracker .logo{background-image:linear-gradient(135deg,#e05a5a,#e6b84a 50%,#4ea85a)}
   body.h-nutcracker .wordmark span{background-image:linear-gradient(100deg,#e05a5a,#e6b84a 50%,#4ea85a)}
   body.h-nutcracker .email{background:linear-gradient(#090405,#090405) padding-box,linear-gradient(100deg,#e05a5a,#e6b84a,#4ea85a) border-box}
+  body.h-flurry .logo{background-image:linear-gradient(135deg,#dff0ff,#bcd8ff 55%,#9ec0ff)}
+  body.h-flurry .logo svg path{stroke:#24324a}
+  body.h-flurry .wordmark span{background-image:linear-gradient(100deg,#dff0ff,#bcd8ff 55%,#9ec0ff)}
+  body.h-flurry .email{background:linear-gradient(#070c14,#070c14) padding-box,linear-gradient(100deg,#dff0ff,#bcd8ff,#9ec0ff) border-box}
 </style>
 </head>
-<body class="h-blizzard">
+<body class="h-confetti">
   <div class="backdrop"></div>
   <canvas id="stage"></canvas>
   <div class="scrim"></div>
@@ -1126,9 +1132,17 @@
         ctx.fillStyle='#fff';ctx.fillRect(cx-u*0.2,baseY-u*7.4,u*0.4,u*0.9);
         ctx.restore();
         vignette(breath,0.84);},
-      tap(ST){for(let i=0;i<10;i++)ST.sp.push({x:W/2+rnd(-60,60),y:H*0.5+rnd(-60,60),r:rnd(.8,2),tw:rnd(0,6.28),tws:rnd(.03,.07)});}}
+      tap(ST){for(let i=0;i<10;i++)ST.sp.push({x:W/2+rnd(-60,60),y:H*0.5+rnd(-60,60),r:rnd(.8,2),tw:rnd(0,6.28),tws:rnd(.03,.07)});}},
+
+    flurry:{label:'Flurry',cls:'h-flurry',
+      setup(ST){ST.t=0;ST.fl=[];},
+      step(ST){ST.t++;const breath=0.5+0.5*Math.sin(ST.t*0.01),wind=0.6+0.5*Math.sin(ST.t*0.004);ctx.globalCompositeOperation='screen';
+        while(ST.fl.length<(reduced?60:140))ST.fl.push({x:rnd(0,W),y:rnd(-H,0),vy:rnd(0.5,1.6),sw:rnd(0,6.28),sws:rnd(.008,.02),sway:rnd(14,34),r:rnd(1.4,4.5),a:rnd(.3,.8),depth:rnd(0.4,1)});
+        for(const f of ST.fl){f.sw+=f.sws;f.y+=f.vy*f.depth;f.x+=Math.sin(f.sw)*f.sway*0.03+wind*f.depth;const R=f.r*3*f.depth,g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,rgba([240,248,255],f.a));g.addColorStop(1,rgba([240,248,255],0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,R,0,6.28);ctx.fill();if(f.y>H+10||f.x>W+20){f.y=rnd(-30,-5);f.x=rnd(-20,W);}}
+        ctx.globalCompositeOperation='source-over';vignette(breath,0.82);},
+      tap(ST,x,y){for(let i=0;i<14;i++)ST.fl.push({x:x+rnd(-40,40),y:y+rnd(-40,40),vy:rnd(0.5,1.6),sw:rnd(0,6.28),sws:rnd(.008,.02),sway:rnd(14,34),r:rnd(1.4,4.5),a:rnd(.4,.9),depth:rnd(0.4,1)});}}
   };
-  const ORDER=['harvest','cranberry','pumpkin','firstsnow','fireside','gratitude','gingerbread','winteraurora','candlelight','evergreen','hanukkah','frost','peppermint','cocoa','fireworks','twinkle','snowglobe','silentnight','champagne','pineforest','ornaments','shootingstars','poinsettia','candycane','holly','sugarplum','garland','blizzard','icicles','cozywindow','auroraborealis','velvet','cinnamon','giftribbons','starofwonder','winterberries','noel','dreidel','kwanzaa','confetti','tinsel','stainedglass','angelfeathers','mistletoe','solstice','snowflakes','constellation','goldconfetti','wreath','spruce','ribboncandy','advent','adventcalendar','gingerbreadhouse','santasworkshop','hotcocoa','mountainhouse','christmaslist','christmastree','snowman','sleighride','toytrain','skylanterns','cardinal','luminaries','iceskating','reindeer','nutcracker'];
+  const ORDER=['harvest','cranberry','pumpkin','firstsnow','fireside','gratitude','gingerbread','winteraurora','candlelight','evergreen','hanukkah','frost','peppermint','cocoa','fireworks','twinkle','snowglobe','silentnight','champagne','pineforest','ornaments','shootingstars','poinsettia','candycane','holly','sugarplum','garland','blizzard','icicles','cozywindow','auroraborealis','velvet','cinnamon','giftribbons','starofwonder','winterberries','noel','dreidel','kwanzaa','confetti','tinsel','stainedglass','angelfeathers','mistletoe','solstice','snowflakes','constellation','goldconfetti','wreath','spruce','ribboncandy','advent','adventcalendar','gingerbreadhouse','santasworkshop','hotcocoa','mountainhouse','christmaslist','christmastree','snowman','sleighride','toytrain','skylanterns','cardinal','luminaries','iceskating','reindeer','nutcracker','flurry'];
 
   let cur=null,ST={},curName='';
   function setMode(name){cur=MODES[name];curName=name;document.body.className=cur.cls;ST={};cur.setup(ST);const cb=document.getElementById('cur');if(cb)cb.innerHTML=cur.label+'<span class="idx">'+(ORDER.indexOf(name)+1)+'/'+ORDER.length+'</span>';document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===name));const panel=document.getElementById('modes');if(panel){panel.classList.remove('open');const on=panel.querySelector('button.on');if(on)on.scrollIntoView({block:'nearest'});}}
@@ -1136,8 +1150,10 @@
   resize();addEventListener('resize',resize);
   function loop(){ctx.clearRect(0,0,W,H);if(cur&&cur.step)cur.step(ST);requestAnimationFrame(loop);}loop();
   addEventListener('pointerdown',e=>{if(e.target.closest('a')||e.target.closest('.modes')||e.target.closest('.navbar'))return;if(cur&&cur.tap)cur.tap(ST,e.clientX,e.clientY);});
-  setMode('blizzard');
+  setMode('confetti');
 })();
 </script>
 </body>
 </html>
+
+</body></html>
